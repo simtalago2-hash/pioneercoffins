@@ -55,7 +55,7 @@ function setModel(i,mode=0){
  if(serial!==request)return;
  current={image:im,mode};paint();
  canvas.setAttribute('aria-label',name+' — '+[models[index][4],'Side elevation','A hand sliding a message into the cedar frame','Side elevation with message inserts in place'][mode]);
- models.forEach(([key])=>asset(key));asset(id+'-side');
+ models.forEach(([key])=>asset(key+(mode%2?'-side':'')));asset(id+'-side');
  }).catch(()=>{if(im.naturalWidth&&serial===request){current={image:im,mode};paint()}});
 }
 function route(){
@@ -85,13 +85,14 @@ document.addEventListener('click',e=>{
  if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()
 });
 $('.close').onclick=()=>dialog.close();
-$('.prev').onclick=()=>setModel(index-1);$('.next').onclick=()=>setModel(index+1);
+const step=d=>setModel(index+d,view%2);
+$('.prev').onclick=()=>step(-1);$('.next').onclick=()=>step(1);
 window.addEventListener('keydown',e=>{
  if(dialog.open||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setModel(index+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
 let start;
 canvas.onpointerdown=e=>{if(e.isPrimary){start=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}};
 canvas.onpointercancel=()=>start=null;
-canvas.onpointerup=e=>{if(!start||!e.isPrimary)return;let dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)setModel(index+(dx<0?1:-1))};
+canvas.onpointerup=e=>{if(!start||!e.isPrimary)return;let dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)};
 window.addEventListener('resize',paint);window.addEventListener('hashchange',route);route();
