@@ -1,4 +1,4 @@
-@font-face{font-family:Source;src:url(source.ttf);font-weight:300;font-display:swap}
+@font-face{font-family:Source;src:url(source.woff2) format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:Draft;src:url(PioneerDraft-Regular.woff2);font-display:swap}
 *{box-sizing:border-box}
 :root{--pad:clamp(24px,3.45vw,76px);--ink:#25241f;color:var(--ink);background:#d6d3ce;font:300 100%/1.35 Source,Arial,sans-serif}
@@ -30,7 +30,7 @@ h1{font-size:clamp(2.6rem,4.2vw,5rem);font-weight:300;letter-spacing:-.035em;lin
 .details{gap:.62em}.details span{font-size:1.65em;line-height:.8}
 dialog{margin:0 0 0 auto;padding:clamp(28px,4vw,74px);width:min(100%,490px);max-width:none;height:100%;max-height:none;background:#f9f8f4;border:0;color:inherit;font-size:1.15rem;overflow:auto}
 dialog::backdrop{background:#211d182e}
-.close{position:absolute;right:20px;top:16px;font-size:2.25rem;width:44px}
+.close{position:fixed;right:20px;top:16px;font-size:2.25rem;width:44px}
 h2{font-size:2.6rem;line-height:1.1;letter-spacing:-.03em;font-weight:300;margin:2rem 0}
 p{margin:1.3rem 0;line-height:1.5}
 dl{margin:1.65rem 0}dl div,summary,.item{border-top:1px solid #ccc9c0;padding:1rem 0}
@@ -49,5 +49,5 @@ h1{font-size:clamp(2rem,9vw,3.5rem)}#number{font-size:.9rem}
 @media(max-height:550px) and (orientation:landscape){
 header{top:2vh}.brand{font-size:.84rem}footer{bottom:2vh}h1{font-size:1.8rem}#number{font-size:.82rem;margin:0}#views,#views:has(:nth-child(3)){font-size:.92rem;bottom:0;right:80px;gap:.7em}.details,nav{font-size:1rem}
 }
-@media(max-width:720px) and (orientation:landscape){#views:has(:nth-child(3)){bottom:2.6rem;right:0}}
+@media(max-width:720px) and (orientation:landscape){#views:has(:nth-child(3)){bottom:3.4rem;right:0}}
 @media(prefers-reduced-motion:reduce){svg{transition:none}}

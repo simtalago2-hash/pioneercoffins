@@ -43,7 +43,7 @@ function setModel(i,mode=0){
  index=(i+4)%4;view=mode;
  const [id,name]=models[index],k=[id,id+'-side','message','filled'][view],im=asset(k),serial=++request;
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
- $('h1').textContent=name;$('#number').textContent='0'+(index+1)+'  /  04';
+ $('h1').textContent=name;$('#number').textContent='0'+(index+1)+' \u00a0/\u00a0 04';
  document.title=name+' | Pioneer Coffins';
  const views=$('#views'),focused=views.contains(document.activeElement);
  views.replaceChildren(...labels.slice(0,index===3?4:2).map((label,n)=>{
