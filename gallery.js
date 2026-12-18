@@ -62,7 +62,7 @@ function route(){
  const key=location.hash.slice(1),i=models.findIndex(m=>m[0]===key);
  if(dialog.open)dialog.close();
  setModel(i<0?0:i);
- if(key==='enquire'||key==='kosher')panel(key);
+ if(key==='enquire'||key==='kosher'||key==='custom')panel(key);
 }
 function panel(kind){
  const [id,name,price,wood,description]=models[index];
@@ -70,7 +70,9 @@ function panel(kind){
  const construction='<details '+(kind==='kosher'?'open':'')+'><summary>Kosher construction</summary><p>All four caskets use solid wood, wooden handles, dowels and pegs. There are no metal nails, screws or hinges. The glue contains no animal products and the finish is biodegradable.</p><p>Holes in the base allow contact with the earth. The interior can be left unlined or finished in plain cotton.</p></details>';
  let html='';
  if(kind==='collection'){
- html='<h2 id="heading">Collection</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+construction;
+ html='<h2 id="heading">Collection</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p><p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction;
+ }else if(kind==='custom'){
+ html='<h2 id="heading">Custom caskets and coffins</h2><p>We design and make custom caskets and coffins.</p><p>Tell us about the person, the wood you have in mind and any details that matter to you. We’ll draw a design for you to approve before we build it.</p><a class="email" href="mailto:hello@pioneercoffins.com?subject='+encodeURIComponent('Custom casket enquiry')+'">hello@pioneercoffins.com</a><img class="shield" src="eagle-shield.png" alt="Crowned white eagle on a red shield">';
  }else if(kind==='enquire'){
  html='<h2 id="heading">Enquire about '+name+'</h2><p>Tell us where you need the casket delivered and when. We’ll reply with availability, delivery options and a full dimension sheet.</p>'+mail+'<img class="shield" src="eagle-shield.png" alt="Crowned white eagle on a red shield">';
  }else{
