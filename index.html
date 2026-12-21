@@ -14,7 +14,7 @@
 <link rel="preload" href="source.woff2" as="font" type="font/woff2" crossorigin>
 </head><body>
 <main aria-label="Casket collection" aria-roledescription="carousel">
-<canvas role="img" aria-label="Rite in pale cedar on a white plinth"></canvas>
+<div id="stack"></div>
 <header>
 <a class="brand" href="#rite" aria-label="Pioneer Coffins home"><img src="logo-coffin.png" alt=""><span>Pioneer<br>Coffins</span></a>
 <nav><button data-panel="collection">Collection</button><button data-panel="custom">Custom</button><button class="under" data-panel="enquire">Enquire</button></nav>
@@ -23,7 +23,7 @@
 <button class="arrow next" aria-label="Next casket"><svg viewBox="0 0 48 36"><path d="M2 18H45M29 2l16 16-16 16"/></svg></button>
 <footer>
 <div aria-live="polite" aria-atomic="true"><div id="number">01 &nbsp;/&nbsp; 04</div><h1>Rite</h1></div>
-<div id="views" role="group" aria-label="Choose a view"></div>
+<div id="views"><div id="dots" aria-hidden="true"></div><button id="down" aria-label="Next view"><svg viewBox="0 0 36 48"><path d="M18 2v43M2 29l16 16 16-16"/></svg></button></div>
 <button class="details" data-panel="details">Details <span aria-hidden="true">+</span></button>
 </footer>
 </main>
