@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), stack=$('#stack'), dialog=$('dialog');
 // A view with `fit` may be drawn up to fit × screen height wide (0 covers the screen, cropping the image).
-// A view with `crop` fills the width, keeping at least that share of the image's width in view. Either way the image
+// A view with `crop` fills the width, keeping at least that share of the image's width in view, and is never drawn
+// wider than max × screen height (its own shape by default), so the piece keeps clear of the header on wide screens. Either way the image
 // keeps its proportions and only the backdrop at its edges is extended to fill the rest of the screen.
 const pe=id=>[{k:id,fit:1.53},{k:id+'-side',fit:2.15,alt:'Side elevation'}];
 const ranges={
@@ -11,7 +12,7 @@ const ranges={
  ['jacobs-ladder','Jacob’s Ladder','Upon request','Walnut inner shell, cedar frame and lid','A frame of open cedar slats surrounds a walnut shell. Family and friends can write messages on cedar inserts and slide them into the frame.',[...pe('jacobs-ladder'),{k:'message',fit:0,focus:.61,alt:'A hand sliding a message into the cedar frame'},{k:'filled',fit:2.15,alt:'Side elevation with message inserts in place'}]]
  ]},
  furniture:{label:'Furniture',brand:'Furniture',noun:'piece',models:[
- ['jacobs-chair','Jacob’s Chair','Upon request','Cedar slats, walnut posts and base','An armchair built like Jacob’s Ladder: open cedar slats stacked around a walnut frame, with a leather seat set into the block.',[{k:'jacobs-chair',crop:.74},{k:'jacobs-chair-side',crop:.8,alt:'Front elevation'},{k:'jacobs-chair-detail',fit:0,alt:'The leather seat meeting the slatted arm'},{k:'jacobs-chair-base',fit:0,alt:'The walnut base under the cedar slats'}],'Pebbled leather'],
+ ['jacobs-chair','Jacob’s Chair','Upon request','Cedar slats, walnut posts and base','An armchair built like Jacob’s Ladder: open cedar slats stacked around a walnut frame, with a leather seat set into the block.',[{k:'jacobs-chair',crop:.74,max:1.36},{k:'jacobs-chair-side',crop:.8,max:1.28,alt:'Front elevation'},{k:'jacobs-chair-detail',fit:0,alt:'The leather seat meeting the slatted arm'},{k:'jacobs-chair-base',fit:0,alt:'The walnut base under the cedar slats'}],'Pebbled leather'],
  ['jacobs-couch','Jacob’s Couch','Upon request','Cedar slats, walnut base','A long couch in the same slatted cedar, with chamfered ends, a leather seat and back, and two drawers in the base.',[{k:'jacobs-couch',crop:.95},{k:'jacobs-couch-side',crop:.95,alt:'Front elevation'},{k:'jacobs-couch-end',fit:0,focus:.75,alt:'The chamfered end of the couch'},{k:'jacobs-couch-detail',fit:0,alt:'A drawer front with a walnut pull'},{k:'jacobs-couch-leather',fit:0,alt:'The leather seat and back at the corner'}],'Pebbled leather']
  ]}
 };
@@ -26,13 +27,13 @@ function asset(key){
  return cache.get(key)
 }
 // Extend only the empty perimeter of the rendered studio. Preserve the model's proportions.
-function paint(canvas,im,{fit,focus,crop}){
+function paint(canvas,im,{fit,focus,crop,max}){
  if(!im.naturalWidth||!canvas.clientWidth)return;
  const dpr=Math.min(devicePixelRatio,2.25);
  const W=canvas.width=Math.round(canvas.clientWidth*dpr),H=canvas.height=Math.round(canvas.clientHeight*dpr);
  const ctx=canvas.getContext('2d',{alpha:false}), w=im.naturalWidth,h=im.naturalHeight;
  ctx.imageSmoothingQuality='high';
- const width=fit?Math.min(W,H*fit):crop?Math.max(W,Math.min(W/crop,H*w/h)):Math.max(W,H*w/h);
+ const width=fit?Math.min(W,H*fit):crop?Math.min(H*(max||w/h),Math.max(W,Math.min(W/crop,H*w/h))):Math.max(W,H*w/h);
  const height=width*h/w;
  let x=Math.round((W-width)/2), y=Math.round((H-height)/2);
  if(!fit && focus && W<H)x=Math.round((W-width)*focus);
