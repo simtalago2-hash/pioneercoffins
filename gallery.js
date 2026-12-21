@@ -23,7 +23,7 @@ let index=0,view=0,slides=[];
 const cache=new Map();
 function asset(key){
  if(!cache.has(key)){
- const img=new Image();img.src=key+'.webp';cache.set(key,img);
+ const img=new Image();img.src=key+'.webp?v=1221b';cache.set(key,img);
  }
  return cache.get(key)
 }
@@ -144,7 +144,7 @@ function panel(kind){
  const construction='<details '+(kind==='kosher'?'open':'')+'><summary>Kosher construction</summary><p>Every casket uses solid wood, wooden handles or grips, dowels and pegs. There are no metal nails, screws or hinges. The glue contains no animal products and the finish is biodegradable.</p><p>Holes in the base allow contact with the earth. The interior can be left unlined or finished in plain cotton.</p></details>';
  let html='';
  if(kind==='collection'){
- html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
+ html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp?v=1221b" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
  }else if(kind==='about'){
  html='<h2 id="heading">About</h2><p>Pioneer Coffins was founded by three brothers and is dedicated to our father, Joseph.</p><p>Our father was a builder, a carpenter and our mentor. After his death, we banded together to build his casket. It was something to see, and it would have made him proud.</p><p>In his spirit, we don’t settle for traditional coffins or caskets. We make pieces that celebrate the dead: their lives and their beliefs. Something unique.</p><figure class="photo"><img src="joseph.webp" alt="Two young men with an old farm truck marked Farm Use, in front of a wooded hillside" width="1400" height="1050"><figcaption>Joseph, at right.</figcaption></figure><img class="shield" src="eagle-shield.png" alt="Crowned white eagle on a red shield">';
  }else if(kind==='custom'){
