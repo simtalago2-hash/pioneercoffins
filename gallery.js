@@ -45,12 +45,42 @@ function paint(canvas,im,{fit,focus,crop,max}){
  cols.splice(0,1,[0,p,0,x+q],[p,w-2*p,x+q,W-2*(x+q)],[w-p,p,W-x-q,x+q]);
  }
  if(y>0){
- // Renders framed tight to the plinth (crop) extend from their last rows only, so the plinth runs straight down.
- const p=Math.round(h*.055),q=Math.round(height*.055),pb=crop?Math.max(2,Math.round(h*.0015)):p,qb=crop?Math.max(1,Math.round(height*.0015)):q,bottom=Math.round(y+height)-qb;
- rows.splice(0,1,[0,p,0,y+q],[p,h-p-pb,y+q,bottom-y-q],[h-pb,pb,bottom,H-bottom]);
+ const p=Math.round(h*.055),q=Math.round(height*.055),bottom=Math.round(y+height)-q;
+ // Renders framed tight to the plinth (crop) are drawn whole; the gaps above and below are filled afterwards.
+ if(!crop)rows.splice(0,1,[0,p,0,y+q],[p,h-p*2,y+q,bottom-y-q],[h-p,p,bottom,H-bottom]);
  }
  for(const [sx,sw,dx,dw] of cols)for(const [sy,sh,dy,dh] of rows)
  ctx.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);
+ if(crop&&y>0){
+ // Above the render, continue the wall as a smooth left-to-right wash of its own colours and blend it into the
+ // render's top edge. (Stretching the top rows instead turns the plaster grain into vertical streaks.)
+ const row=ctx.getImageData(0,y+2,W,1).data,n=8,wash=document.createElement('canvas'),blend=Math.round(height*.2);
+ wash.width=W;wash.height=y+blend;
+ const wctx=wash.getContext('2d'),across=wctx.createLinearGradient(0,0,W,0);
+ for(let i=0;i<n;i++){
+ let r=0,g=0,b=0,c=0;
+ for(let px=Math.floor(i*W/n);px<Math.floor((i+1)*W/n);px++){r+=row[px*4];g+=row[px*4+1];b+=row[px*4+2];c++}
+ across.addColorStop((i+.5)/n,'rgb('+Math.round(r/c)+','+Math.round(g/c)+','+Math.round(b/c)+')');
+ }
+ wctx.fillStyle=across;wctx.fillRect(0,0,W,wash.height);
+ const down=wctx.createLinearGradient(0,y,0,wash.height);down.addColorStop(0,'#000');down.addColorStop(1,'rgba(0,0,0,0)');
+ wctx.globalCompositeOperation='destination-in';wctx.fillStyle=down;wctx.fillRect(0,0,W,wash.height);
+ ctx.drawImage(wash,0,0);
+ }
+ if(crop&&y>0){
+ // Repeat the last drawn row of pixels down the page, so the plinth runs straight down. The row is copied at its
+ // own size and tiled, because browsers differ in how they stretch a strip a few pixels tall by hundreds of times.
+ const last=Math.round(y+height)-2,strip=document.createElement('canvas');
+ if(last<H-1){
+ strip.width=W;strip.height=1;
+ strip.getContext('2d').drawImage(canvas,0,last,W,1,0,0,W,1);
+ ctx.fillStyle=ctx.createPattern(strip,'repeat');ctx.fillRect(0,last+1,W,H-last-1);
+ // Then let that extension dissolve into the light floor tone, so no invented plinth is left standing below.
+ const top=last-Math.round(H*.012),fade=ctx.createLinearGradient(0,top,0,top+H*.08);
+ fade.addColorStop(0,'rgba(233,230,225,0)');fade.addColorStop(.55,'rgba(233,230,225,.86)');fade.addColorStop(1,'rgb(233,230,225)');
+ ctx.fillStyle=fade;ctx.fillRect(0,top,W,H-top);
+ }
+ }
 }
 const repaint=()=>slides.forEach(s=>s.draw&&s.draw());
 function setRange(key){
