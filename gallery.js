@@ -8,7 +8,7 @@ const ranges={
  ['tomb','The Tomb','Upon request','Walnut inner wall, cedar exterior','The corners and lid are softly rounded. Dark walnut shows through the gaps between the cedar bands.',pe('tomb')],
  ['cedar-box','Cedar Box','Upon request','Solid cedar','Flat boards meet at lapped corners. A single carrying rail runs along each side.',pe('cedar-box')],
  ['jacobs-ladder','Jacob’s Ladder','Upon request','Walnut inner shell, cedar frame and lid','A frame of open cedar slats surrounds a walnut shell. Family and friends can write messages on cedar inserts and slide them into the frame.',[...pe('jacobs-ladder'),{k:'jacobs-ladder-corner',fit:0,alt:'The corner of the cedar frame under the lid'},{k:'jacobs-ladder-handrail',fit:0,alt:'The walnut handrail along the base'},{k:'message',fit:0,focus:.61,alt:'A hand sliding a message into the cedar frame'},{k:'jacobs-ladder-filled',fit:1.53,alt:'The frame with message inserts in place'},{k:'filled',fit:2.15,alt:'Side elevation with message inserts in place'}]],
- ['queequeg','Queequeg','Upon request','Solid wood with walnut-lined grips','A rounded hull with a band of ribs at its centre. Hand grips are cut into each side and lined in walnut.',[...pe('queequeg'),{k:'queequeg-detail',fit:0,alt:'The band of ribs at the centre of the hull'},{k:'queequeg-end',fit:0,focus:.4,alt:'The rounded end and lid'}]]
+ ['queequeg','Queequeg','Upon request','Solid wood with walnut-lined grips','A rounded hull with a band of ribs at its centre. Hand grips are cut into each side and lined in walnut.',[...pe('queequeg'),{k:'queequeg-detail',fit:0,alt:'The band of ribs at the centre of the hull'},{k:'queequeg-walnut',fit:0,alt:'Walnut showing between the ribs'},{k:'queequeg-end',fit:0,focus:.4,alt:'The rounded end and lid'}]]
  ]},
  furniture:{label:'Furniture',brand:'Furniture',noun:'piece',models:[
  ['jacobs-chair','Jacob’s Chair','Upon request','Cedar slats, walnut posts and base','An armchair built like Jacob’s Ladder: open cedar slats stacked around a walnut frame, with a leather seat set into the block.',[{k:'jacobs-chair',fit:1.36,tight:2},{k:'jacobs-chair-side',fit:1.28,tight:1,alt:'Front elevation'},{k:'jacobs-chair-detail',fit:0,alt:'The leather seat meeting the slatted arm'},{k:'jacobs-chair-base',fit:0,alt:'The walnut base under the cedar slats'}],'Pebbled leather'],
@@ -21,7 +21,7 @@ let index=0,view=0,slides=[];
 const cache=new Map();
 function asset(key){
  if(!cache.has(key)){
- const img=new Image();img.src=key+'.webp?v=1221c';cache.set(key,img);
+ const img=new Image();img.src=key+'.webp?v=1221d';cache.set(key,img);
  }
  return cache.get(key)
 }
@@ -136,7 +136,7 @@ function panel(kind){
  const construction='<details '+(kind==='kosher'?'open':'')+'><summary>Kosher construction</summary><p>Every casket uses solid wood, wooden handles or grips, dowels and pegs. There are no metal nails, screws or hinges. The glue contains no animal products and the finish is biodegradable.</p><p>Holes in the base allow contact with the earth. The interior can be left unlined or finished in plain cotton.</p></details>';
  let html='';
  if(kind==='collection'){
- html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp?v=1221c" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
+ html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp?v=1221d" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
  }else if(kind==='about'){
  html='<h2 id="heading">About</h2><p>Pioneer Coffins was founded by three brothers and is dedicated to our father, Joseph.</p><p>Our father was a builder, a carpenter and our mentor. After his death, we banded together to build his casket. It was something to see, and it would have made him proud.</p><p>In his spirit, we don’t settle for traditional coffins or caskets. We make pieces that celebrate the dead: their lives and their beliefs. Something unique.</p><figure class="photo"><img src="joseph.webp" alt="Two young men with an old farm truck marked Farm Use, in front of a wooded hillside" width="1400" height="1050"><figcaption>Joseph, at right.</figcaption></figure><img class="shield" src="eagle-shield.png" alt="Crowned white eagle on a red shield">';
  }else if(kind==='custom'){
