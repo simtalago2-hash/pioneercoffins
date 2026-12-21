@@ -47,7 +47,7 @@ dl div,.item{display:flex;gap:1em;justify-content:space-between}dd{margin:0;text
 .email{display:inline-block;margin-top:1.2em}.shield{display:block;width:33px;margin-top:3rem}
 @media(max-width:1100px){#ranges{left:0;top:calc(100% + .9rem);transform:none;gap:1.3em}}
 @media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
-:root{--pad:5.5vw}header{top:max(24px,env(safe-area-inset-top))}.brand{font-size:clamp(.83rem,3.5vw,1.12rem);gap:.48em}nav{gap:4vw;font-size:1rem}
+:root{--pad:5.5vw}header{top:max(24px,env(safe-area-inset-top))}.brand{font-size:clamp(.83rem,3.5vw,1.12rem);gap:.48em}nav{gap:3.2vw;font-size:.94rem}
 footer{bottom:max(4.5vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;row-gap:1.2rem}
 h1{font-size:clamp(2rem,9vw,3.5rem)}#number{font-size:.9rem}
 #views{position:static;transform:none;grid-column:1/-1;grid-row:2;margin-bottom:-1rem}footer{row-gap:.5rem}
@@ -59,5 +59,6 @@ header{top:2vh}.brand{font-size:.84rem}footer{bottom:2vh}h1{font-size:1.8rem}#nu
 }
 @media(prefers-reduced-motion:reduce){svg,#down svg{transition:none}}
 
-body.furniture nav [data-panel=custom]{display:none}
+body.furniture nav [data-panel=custom],body.furniture nav [data-panel=about]{display:none}
 .also{margin-top:2.2em;font-size:.86em;opacity:.75}
+@media(max-width:420px){nav{gap:2.6vw;font-size:.86rem}}
