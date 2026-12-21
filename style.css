@@ -62,3 +62,4 @@ header{top:2vh}.brand{font-size:.84rem}footer{bottom:2vh}h1{font-size:1.8rem}#nu
 body.furniture nav [data-panel=custom],body.furniture nav [data-panel=about]{display:none}
 .also{margin-top:2.2em;font-size:.86em;opacity:.75}
 @media(max-width:420px){nav{gap:2.6vw;font-size:.86rem}}
+.photo{margin:2em 0 0}.photo img{display:block;width:100%;height:auto}.photo figcaption{margin-top:.6em;font-size:.82em;opacity:.7}
