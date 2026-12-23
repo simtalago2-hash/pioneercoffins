@@ -11,8 +11,8 @@ const ranges={
  ['queequeg','Queequeg','Upon request','Solid wood with walnut-lined grips','A rounded hull with a band of ribs at its centre. Hand grips are cut into each side and lined in walnut.',[...pe('queequeg'),{k:'queequeg-detail',fit:0,alt:'The band of ribs at the centre of the hull'},{k:'queequeg-walnut',fit:0,alt:'Walnut showing between the ribs'},{k:'queequeg-end',fit:0,focus:.4,alt:'The rounded end and lid'}]]
  ]},
  furniture:{label:'Furniture',brand:'Furniture',noun:'piece',models:[
- ['jacobs-chair','Jacob’s Chair','Upon request','Cedar slats, walnut posts and base','An armchair built like Jacob’s Ladder: open cedar slats stacked around a walnut frame, with a leather seat set into the block.',[{k:'jacobs-chair',fit:1.36,tight:2},{k:'jacobs-chair-side',fit:1.28,tight:1,alt:'Front elevation'},{k:'jacobs-chair-detail',fit:0,alt:'The leather seat meeting the slatted arm'},{k:'jacobs-chair-base',fit:0,alt:'The walnut base under the cedar slats'}],'Pebbled leather'],
- ['jacobs-couch','Jacob’s Couch','Upon request','Cedar slats, walnut base','A long couch in the same slatted cedar, with chamfered ends, a leather seat and back, and two drawers in the base.',[{k:'jacobs-couch',fit:1.6,tight:2},{k:'jacobs-couch-side',fit:2.15,tight:1,alt:'Front elevation'},{k:'jacobs-couch-end',fit:0,focus:.75,alt:'The chamfered end of the couch'},{k:'jacobs-couch-detail',fit:0,alt:'A drawer front with a walnut pull'},{k:'jacobs-couch-leather',fit:0,alt:'The leather seat and back at the corner'}],'Pebbled leather']
+ ['jacobs-chair','Jacob’s Chair','Upon request','Cedar slats, walnut posts and base','An armchair built like Jacob’s Ladder: open cedar slats stacked around a walnut frame, with a leather seat set into the block.',[{k:'jacobs-chair',fit:1.36,tight:1,tall:'jacobs-chair-tall'},{k:'jacobs-chair-side',fit:1.28,tight:1,tall:'jacobs-chair-side-tall',alt:'Front elevation'},{k:'jacobs-chair-detail',fit:0,alt:'The leather seat meeting the slatted arm'},{k:'jacobs-chair-base',fit:0,alt:'The walnut base under the cedar slats'}],'Pebbled leather'],
+ ['jacobs-couch','Jacob’s Couch','Upon request','Cedar slats, walnut base','A long couch in the same slatted cedar, with chamfered ends, a leather seat and back, and two drawers in the base.',[{k:'jacobs-couch',fit:1.6,tight:1,tall:'jacobs-couch-tall'},{k:'jacobs-couch-side',fit:2.15,tight:1,tall:'jacobs-couch-side-tall',alt:'Front elevation'},{k:'jacobs-couch-end',fit:0,focus:.75,alt:'The chamfered end of the couch'},{k:'jacobs-couch-detail',fit:0,alt:'A drawer front with a walnut pull'},{k:'jacobs-couch-leather',fit:0,alt:'The leather seat and back at the corner'}],'Pebbled leather']
  ]}
 };
 const all=Object.entries(ranges).flatMap(([key,r])=>r.models.map(m=>[m[0],key]));
@@ -21,7 +21,7 @@ let index=0,view=0,slides=[];
 const cache=new Map();
 function asset(key){
  if(!cache.has(key)){
- const img=new Image();img.src=key+'.webp?v=1221d';cache.set(key,img);
+ const img=new Image();img.src=key+'.webp?v=1223a';cache.set(key,img);
  }
  return cache.get(key)
 }
@@ -37,6 +37,8 @@ function paint(canvas,im,{fit,focus,tight}){
  let x=Math.round((W-width)/2), y=Math.round((H-height)/2);
  if(!fit && focus && W<H)x=Math.round((W-width)*focus);
  if(W/H<.81 && fit)y-=Math.round(.036*H);
+ // A render framed tight to its plinth sits on the bottom of the screen, so nothing has to be invented below it.
+ if(tight && height<H)y=Math.round(H-height);
  const cols=[[0,w,x,width]], rows=[[0,h,y,height]];
  if(x>0){
  const p=Math.round(w*.045),q=Math.round(width*.045);
@@ -44,10 +46,9 @@ function paint(canvas,im,{fit,focus,tight}){
  }
  if(y>0){
  const p=Math.round(h*.055),q=Math.round(height*.055),bottom=Math.round(y+height)-q;
- // The furniture renders are framed tight to the plinth and have a grained wall, so stretching their edge rows
- // streaks the wall (tight) and skews the plinth of a perspective (tight: 2). Those edges are filled afterwards.
- if(tight===2)rows.splice(0,1,[0,h,y,height]);
- else if(tight)rows.splice(0,1,[0,h-p,y,bottom-y],[h-p,p,bottom,H-bottom]);
+ // A tight render also has a grained wall, which streaks if its top rows are stretched: it is drawn whole and the
+ // wall above is filled afterwards.
+ if(tight)rows.splice(0,1,[0,h,y,height]);
  else rows.splice(0,1,[0,p,0,y+q],[p,h-p*2,y+q,bottom-y-q],[h-p,p,bottom,H-bottom]);
  }
  for(const [sx,sw,dx,dw] of cols)for(const [sy,sh,dy,dh] of rows)
@@ -66,13 +67,6 @@ function paint(canvas,im,{fit,focus,tight}){
  const down=wctx.createLinearGradient(0,y,0,wash.height);down.addColorStop(0,'#000');down.addColorStop(1,'rgba(0,0,0,0)');
  wctx.globalCompositeOperation='destination-in';wctx.fillStyle=down;wctx.fillRect(0,0,W,wash.height);
  ctx.drawImage(wash,0,0);
- if(tight!==2)return;
- // Below a perspective: repeat the last drawn row down the page, so the plinth's sides run straight down.
- const last=Math.round(y+height)-2,strip=document.createElement('canvas');
- if(last>=H-1)return;
- strip.width=W;strip.height=1;
- strip.getContext('2d').drawImage(canvas,0,last,W,1,0,0,W,1);
- ctx.fillStyle=ctx.createPattern(strip,'repeat');ctx.fillRect(0,last+1,W,H-last-1);
 }
 const repaint=()=>slides.forEach(s=>s.draw&&s.draw());
 function setRange(key){
@@ -92,8 +86,13 @@ function setModel(i,at=0){
  const el=document.createElement('section'),im=asset(v.k);
  el.setAttribute('role','img');el.setAttribute('aria-label',name+' — '+(v.alt||description));
  const canvas=document.createElement('canvas');el.append(canvas);
- el.draw=()=>paint(canvas,im,v);
- im.decode().then(el.draw,el.draw);
+ // On an upright screen a view with a `tall` render uses that instead: it shows the whole plinth and the floor.
+ el.draw=()=>{
+ const tall=v.tall&&canvas.clientWidth<canvas.clientHeight*.85,pic=tall?asset(v.tall):im;
+ if(pic.complete&&pic.naturalWidth)paint(canvas,pic,tall?{fit:0}:v);
+ else if(!pic.waiting){pic.waiting=true;pic.decode().then(()=>{pic.waiting=false;repaint()},()=>{pic.waiting=false})}
+ };
+ el.draw();
  return el;
  });
  stack.replaceChildren(...slides);
@@ -136,7 +135,7 @@ function panel(kind){
  const construction='<details '+(kind==='kosher'?'open':'')+'><summary>Kosher construction</summary><p>Every casket uses solid wood, wooden handles or grips, dowels and pegs. There are no metal nails, screws or hinges. The glue contains no animal products and the finish is biodegradable.</p><p>Holes in the base allow contact with the earth. The interior can be left unlined or finished in plain cotton.</p></details>';
  let html='';
  if(kind==='collection'){
- html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp?v=1221d" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
+ html='<h2 id="heading">'+(casket?'Collection':'Furniture')+'</h2>'+models.map(([key,title],i)=>'<a class="item" href="#'+key+'" '+(i===index?'aria-current="true"':'')+'><img src="'+key+'.webp?v=1223a" alt="">'+title+'</a>').join('')+'<p>Crafted from quality, locally sourced wood.</p>'+(casket?'<p>We also design and make custom caskets and coffins. <button class="under" data-panel="custom">Custom work</button></p>'+construction:'<p>The furniture uses the slatted cedar construction of the Jacob’s Ladder casket.</p>')+'<p class="also">'+(casket?'We also make furniture. ':'')+'<button class="under" data-range="'+other+'">'+(casket?'Pioneer Furniture':'Back to the caskets')+'</button></p>';
  }else if(kind==='about'){
  html='<h2 id="heading">About</h2><p>Pioneer Coffins was founded by three brothers and is dedicated to our father, Joseph.</p><p>Our father was a builder, a carpenter and our mentor. After his death, we banded together to build his casket. It was something to see, and it would have made him proud.</p><p>In his spirit, we don’t settle for traditional coffins or caskets. We make pieces that celebrate the dead: their lives and their beliefs. Something unique.</p><figure class="photo"><img src="joseph.webp" alt="Two young men with an old farm truck marked Farm Use, in front of a wooded hillside" width="1400" height="1050"><figcaption>Joseph, at right.</figcaption></figure><img class="shield" src="eagle-shield.png" alt="Crowned white eagle on a red shield">';
  }else if(kind==='custom'){
